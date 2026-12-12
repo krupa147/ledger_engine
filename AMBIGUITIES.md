@@ -25,3 +25,41 @@ unresolved. Each states what the code does today.
 - **How it would be built:** a new EXPIRED state appended as an
   AuthTransition by the end-of-day close, with no ledger entry, since the hold
   was never in the ledger.
+
+### Q2. Which merchant is behind an authorization?
+
+- **The gap:** authorizations carry an auth ID, account and amount only. There
+  is no merchant ID and no merchant category code.
+- **What the code does today:** treats every authorization the same way.
+- **Why it matters:** expiry periods (Q1) and over-hold tolerance (Q3) usually
+  depend on the merchant type, and disputes (Q4) need to know who the merchant
+  was.
+
+### Q3. How far above the hold may a settlement go?
+
+- **The gap:** restaurants (tips) and fuel stations routinely settle for more
+  than they authorized.
+- **What the code does today:** rejects any settlement above the hold with
+  SETTLEMENT_EXCEEDS_HOLD and leaves the authorization ACTIVE.
+- **What needs deciding:** a tolerance (percentage or fixed amount, possibly
+  per merchant type), and what happens above it: post and flag for dispute,
+  or reject.
+
+### Q4. How are disputes and chargebacks handled?
+
+- **The gap:** there is no way for a customer to dispute a settled amount, and
+  no chargeback flow.
+- **What the code does today:** nothing. A reversal can refund a settlement,
+  but it is not linked to a dispute and the authorization stays SETTLED.
+- **What needs deciding:** the dispute states, who can open one, and whether
+  provisional credit is booked while it is investigated.
+
+### Q5. Should the AuthorizationBook itself block invalid state changes?
+
+- **The gap:** AuthorizationBook#record accepts any transition, for example
+  ACTIVE after SETTLED.
+- **What the code does today:** only the Processor enforces the allowed
+  changes (new -> ACTIVE or DECLINED, ACTIVE -> SETTLED). A bug in another
+  caller could revive a settled hold.
+- **What needs deciding:** whether to move the allowed-transition table into
+  the AuthorizationBook so any invalid step raises, regardless of caller.
