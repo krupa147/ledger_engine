@@ -3,3 +3,4 @@
 require "ledger/currency"
 require "ledger/rounding"
 require "ledger/money"
+require "ledger/splitter"
