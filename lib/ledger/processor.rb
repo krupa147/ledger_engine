@@ -31,6 +31,9 @@ module Ledger
       send(handler, event, account, booking_day)
     end
 
+    # Used by the engine for events it refuses before dispatch.
+    def reject_event(event, booking_day, reason, detail = nil) = reject(event, booking_day, reason, detail)
+
     private
 
     def amount_problem(event, account)
