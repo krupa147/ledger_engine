@@ -19,11 +19,24 @@ module Ledger
     def run(account, book, first_day:, day:)
       (first_day..day).filter_map do |d|
         existing = book.where(account: account.id, kind: :fee, value_date: d).first
-        existing ? nil : assess(account, book, d, day)
+        existing ? waive_if_unjustified(account, book, existing, d, day) : assess(account, book, d, day)
       end
     end
 
     private
+
+    # A fee whose trigger has gone (e.g. its debit was reversed) is offset by
+    # a FEE_WAIVER entry. The FEE entry itself is never touched.
+    def waive_if_unjustified(account, book, fee, d, day)
+      return nil if book.where(kind: :fee_waiver, reverses: fee.id).any?
+
+      without_fee = book.balance(account, as_of: d, known_by: day) - fee.amount
+      return nil if without_fee.negative?
+
+      book.append(account: account.id, amount: -fee.amount, value_date: d, booking_day: day, kind: :fee_waiver,
+                  source: "WAIVER-#{account.id}-D#{d}", reverses: fee.id, memo: "fee for day #{d} no longer due")
+      nil
+    end
 
     def assess(account, book, d, day)
       return nil unless book.balance(account, as_of: d, known_by: day).negative?

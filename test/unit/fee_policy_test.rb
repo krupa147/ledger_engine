@@ -44,6 +44,20 @@ class FeePolicyTest < Minitest::Test
     assert @book.where(kind: :fee).all? { _1.booking_day == 3 }
   end
 
+  def test_fee_is_waived_not_deleted_when_its_trigger_goes_away
+    post("-10.00", 1)
+    @fees.run(@acc, @book, first_day: 1, day: 1)
+    post("10.00", 1, 2) # e.g. a reversal learned on day 2
+    @fees.run(@acc, @book, first_day: 1, day: 2)
+    @fees.run(@acc, @book, first_day: 1, day: 2)
+
+    assert_equal 1, @book.where(kind: :fee).size
+    waivers = @book.where(kind: :fee_waiver)
+    assert_equal 1, waivers.size
+    assert_equal @book.where(kind: :fee).first.id, waivers.first.reverses
+    assert_equal aed("0.00"), @book.balance(@acc, as_of: 2, known_by: 2)
+  end
+
   def test_missing_fee_for_a_currency_is_reported_once_not_invented
     bhd_acc = Ledger::Account.new(id: "ACC-B", currency: "BHD")
     @book.append(account: "ACC-B", amount: bhd("-1.000"), value_date: 1, booking_day: 1, kind: :debit, source: "T")
