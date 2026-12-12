@@ -15,4 +15,8 @@ module Ledger
   #   booking_day - the day the ledger learned about it
   #   reverses    - id of the entry this one offsets (reversals, fee waivers)
   LedgerEntry = Data.define(:id, :account, :amount, :value_date, :booking_day, :kind, :source, :reverses, :memo)
+
+  # One step in an authorization's life. Its state is the latest transition.
+  # state: :active (hold placed), :declined, :settled
+  AuthTransition = Data.define(:auth_id, :account, :state, :amount, :booking_day, :source, :detail)
 end
