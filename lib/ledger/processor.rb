@@ -74,6 +74,29 @@ module Ledger
              approved ? nil : :INSUFFICIENT_AVAILABLE_BALANCE, "#{auth_id}: #{detail}")
     end
 
+    # Needs an ACTIVE authorization in the authorization book (authorizations
+    # are never ledger entries). Single capture: the unused hold is released.
+    def handle_settlement(event, account, booking_day)
+      auth_id = event[:auth_id]
+      state = @auths.state(auth_id)
+      return reject(event, booking_day, :UNKNOWN_AUTHORIZATION, auth_id) if state.nil?
+      return reject(event, booking_day, :AUTHORIZATION_NOT_ACTIVE, "#{auth_id} is #{state}") unless state == :active
+      if @auths.history(auth_id).first.account != account.id
+        return reject(event, booking_day, :ACCOUNT_MISMATCH, auth_id)
+      end
+
+      hold = @auths.hold_amount(auth_id)
+      amount = event[:amount]
+      return reject(event, booking_day, :SETTLEMENT_EXCEEDS_HOLD, "#{amount} > #{hold}") if amount > hold
+
+      @book.append(account: account.id, amount: -amount, value_date: event[:value_date], booking_day:,
+                   kind: :settlement, source: event.id, memo: auth_id)
+      released = hold - amount
+      @auths.record(auth_id:, account: account.id, state: :settled, amount:, booking_day:,
+                    source: event.id, detail: "settled #{amount}, released #{released}")
+      accept(event, booking_day, "#{auth_id} settled #{amount}, released #{released}")
+    end
+
     def handle_reversal(event, account, booking_day)
       target = event[:reverses]
       sources = @book.where(source: target)
