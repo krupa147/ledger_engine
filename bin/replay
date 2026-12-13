@@ -1,0 +1,10 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Replays E1..E10 and prints, per day: closing ledger balance, fee
+# assessments, authorization states and errors.
+$LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+$LOAD_PATH.unshift File.expand_path("..", __dir__)
+require "data/event_stream"
+
+puts Ledger::Reporter.render(EventStream.replay)

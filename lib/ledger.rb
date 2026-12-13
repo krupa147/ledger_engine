@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+require "ledger/currency"
+require "ledger/rounding"
+require "ledger/money"
+require "ledger/splitter"
+require "ledger/records"
+require "ledger/book"
+require "ledger/authorization_book"
+require "ledger/processor"
+require "ledger/fee_policy"
+require "ledger/interest_accrual"
+require "ledger/business_clock"
+require "ledger/engine"
+require "ledger/config"
+require "ledger/reporter"
