@@ -7,7 +7,7 @@ module Ledger
 
   # Replays an event stream in the order given and closes each business day.
   class Engine
-    attr_reader :book, :auths, :window
+    attr_reader :window
 
     def initialize(accounts:, window:, fee_schedule:, daily_rate:)
       @accounts = accounts.to_h { [_1.id, _1] }

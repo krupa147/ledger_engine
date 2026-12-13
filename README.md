@@ -13,8 +13,8 @@ install. If your Ruby reports `cannot load such file -- minitest`, run
 
 ```sh
 ruby bin/replay                 # replays E1..E10 and prints each day
-ruby test/run_all.rb            # full suite: expect 55 runs, exactly 1 failure
-GREEN=1 ruby test/run_all.rb    # suite without the known failure: expect 54 runs, 0 failures
+ruby test/run_all.rb            # full suite: expect 62 runs, exactly 1 failure
+GREEN=1 ruby test/run_all.rb    # suite without the known failure: expect 61 runs, 0 failures
 ```
 
 The one failure is deliberate. It lives in `test/known_failures/` and its

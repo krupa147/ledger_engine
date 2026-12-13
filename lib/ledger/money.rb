@@ -44,7 +44,6 @@ module Ledger
     def +(other) = Money.new(minor + same!(other).minor, currency)
     def -(other) = Money.new(minor - same!(other).minor, currency)
     def -@ = Money.new(-minor, currency)
-    def abs = Money.new(minor.abs, currency)
 
     def <=>(other)
       return nil unless other.is_a?(Money) && other.currency == currency
@@ -53,8 +52,6 @@ module Ledger
     end
 
     def ==(other) = other.is_a?(Money) && other.currency == currency && other.minor == minor
-    alias eql? ==
-    def hash = [minor, currency.code].hash
 
     def negative? = minor.negative?
     def positive? = minor.positive?
@@ -66,8 +63,7 @@ module Ledger
       minor.negative? ? "-#{body}" : body
     end
 
-    def format = "#{currency} #{self}"
-    def inspect = "#<Money #{format}>"
+    def inspect = "#<Money #{currency} #{self}>"
 
     private
 

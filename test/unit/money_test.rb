@@ -27,7 +27,7 @@ class MoneyTest < Minitest::Test
   def test_formats_negative_values_and_own_precision
     assert_equal "-370.00", aed("-370.00").to_s
     assert_equal "0.000", bhd("0").to_s
-    assert_equal "BHD 10.008", bhd("10.008").format
+    assert_equal "10.008", bhd("10.008").to_s
   end
 
   def test_is_frozen

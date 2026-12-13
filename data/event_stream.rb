@@ -4,8 +4,6 @@ require "ledger"
 
 # The exercise's accounts and E1..E10, exactly as given and in the given order.
 module EventStream
-  include Ledger
-
   AED = ->(text) { Ledger::Money.parse(text, "AED") }
   BHD = ->(text) { Ledger::Money.parse(text, "BHD") }
 

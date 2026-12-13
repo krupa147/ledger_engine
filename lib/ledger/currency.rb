@@ -17,10 +17,7 @@ module Ledger
     def scale = 10**exponent
 
     def ==(other) = other.is_a?(Currency) && other.code == code
-    alias eql? ==
-    def hash = code.hash
     def to_s = code
-    def inspect = "#<Currency #{code}/#{exponent}>"
 
     REGISTRY = {
       "AED" => new("AED", 2),
